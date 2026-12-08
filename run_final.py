@@ -20,8 +20,7 @@ CENTERS = {7: "B4 Optimized", 9: "B3 Upgraded", 11: "B2 Core"}
 SIGMAS = [1.0, 1.5, 2.0]     # pointier weighting (fewer tail games); 1.5 = default
 CAP = 15.0
 WIPE_START = 5               # first turn a wipe can occur (per-bracket: B4=3,B3=5,B2=6)
-SC = "/tmp/claude-1000/-home-wai-src-edh-sim/60ad851b-b04c-47bd-8207-d12d4aaf370d/scratchpad"
-OUT = f"{SC}/final.json"
+OUT = "final.json"           # default --out, in the working directory (gitignored)
 SEED_DECKS = None
 CFG = {"n_restarts": 14, "cheap_sims": 35_000, "final_sims": 900_000,
        "sim_start": 12_000, "sim_step": 12_000}

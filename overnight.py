@@ -30,8 +30,7 @@ TURNS = list(range(2, 16))                 # 2..15: covers B5 (1-6) up to B1 (12
 CENTERS = {7: "B4 Optimized", 9: "B3 Upgraded", 11: "B2 Core"}
 SIGMAS = [1.5, 2.0, 2.5]
 
-OUT_JSON = ("/tmp/claude-1000/-home-wai-src-edh-sim/"
-            "60ad851b-b04c-47bd-8207-d12d4aaf370d/scratchpad/overnight.json")
+OUT_JSON = "overnight_results.json"   # in the working directory (gitignored)
 
 CFG = {"max_sims": 500_000, "sim_start": 50_000, "sim_step": 30_000}
 SEED_DECKS = None          # {(t, mv): deck} warm-start decks, or None (cold start)

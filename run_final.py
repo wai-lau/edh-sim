@@ -1,6 +1,6 @@
 """Final converge run: optimize every (horizon, MV) cell with optimize_precise
 (explore-cheap -> select-precise), full model = adaptive mulligan + board wipes +
-score cap 10 + draw rules. Warm-started, per-cell crash-safe save, bracket curves.
+score cap (--cap) + draw rules. Warm-started, per-cell crash-safe save, bracket curves.
 
     uv run python run_final.py --seed-json <wipe_pass3.json>
 """
@@ -19,7 +19,7 @@ TURNS = list(range(2, 16))                     # 2..15
 CENTERS = {7: "B4 Optimized", 9: "B3 Upgraded", 11: "B2 Core"}
 SIGMAS = [1.0, 1.5, 2.0]     # pointier weighting (fewer tail games); 1.5 = default
 CAP = 15.0
-WIPE_START = 5               # first turn a wipe can occur (per-bracket: B4=3,B3=5,B2=6)
+WIPE_START = 5               # first turn a wipe can occur (per-bracket: B4=3,B3=5,B2=7)
 OUT = "final.json"           # default --out, in the working directory (gitignored)
 SEED_DECKS = None
 CFG = {"n_restarts": 14, "cheap_sims": 35_000, "final_sims": 900_000,

@@ -315,7 +315,7 @@ def maybe_wipe(board, cstate, wstate, wrng, turn, wipe_start=5):
     the commander returns to the command zone (recastable), rocks + lands survive,
     and the wipe-free counter resets. Uses a separate RNG stream (wrng) so the
     wipe schedule is shared across decks -> CRN stays intact. `wipe_start` is
-    per-bracket: higher-power tables interact earlier (B4=3, B3=5, B2=6)."""
+    per-bracket: higher-power tables interact earlier (B4=3, B3=5, B2=7)."""
     if turn < wipe_start:
         return
     chance = 0.10

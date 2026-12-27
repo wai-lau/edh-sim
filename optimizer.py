@@ -212,8 +212,12 @@ def _fix_sum(deck):
     return deck
 
 
-def optimize_commander(commander_mv, restarts=3, master_seed=0, verbose=False, **kw):
-    base = _fix_sum(START_DECKS[commander_mv])
+def optimize_commander(commander_mv, restarts=3, master_seed=0, verbose=False,
+                       draw=False, **kw):
+    """Best of `restarts` local searches. Karsten's model has no card draw, so the
+    draw slot is only searched with draw=True (the full model)."""
+    base = START_DECKS[commander_mv]
+    base = _fix_sum(base if draw else base[:8])
     results = []
     for r in range(restarts):
         start = base.copy()

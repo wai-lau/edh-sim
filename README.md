@@ -163,7 +163,7 @@ six-drops, 6 signets, 10 draw, and the published deck is 9% behind.
   card to reach it. This replaces a greedy highest-first dump (which stranded mana —
   playing a 4-drop with 2 mana left over instead of two 3-drops). At the optimum the
   two nearly coincide (the optimizer already picks gap-free cheap curves), but the
-  pack is correct on any deck and ~30% *faster* than the old greedy.
+  pack is correct on any deck and no slower than the old greedy.
 - **Card draw:** a pay-X-draw-X spell, played *last*, only when your hand is below
   7 cards (or you're stuck with nothing else castable — a rare dig).
 - **Optimizer:** *explore-cheap → select-precise* — many cheap local-search

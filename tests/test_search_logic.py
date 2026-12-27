@@ -1,5 +1,26 @@
 """Search logic on a fake, noise-free simulator (no Monte Carlo)."""
+import numpy as np
+
 import optimizer
+
+BEST = np.array([6, 12, 13, 0, 13, 8, 7, 39], dtype=np.int64)
+
+
+def test_move_or_stay_is_decided_on_shared_batches(monkeypatch):
+    """Every later batch is luckier than the one before. The start deck is the true
+    optimum, so a search that compares decks on the same batches never leaves it."""
+    batches = []
+
+    def fake(deck, mv, n, seed, *rest):
+        if seed not in batches:
+            batches.append(seed)
+        return 5.0 * batches.index(seed) - np.abs(deck - BEST).sum(), 0.0
+
+    monkeypatch.setattr(optimizer, "simulate_deck", fake)
+    best, _ = optimizer.local_search(4, BEST, base_seed=1, max_sims=50_000,
+                                     sim_start=10_000, sim_step=5_000,
+                                     switch_star=10 ** 9)
+    assert best.tolist() == BEST.tolist()
 
 
 def _starts(monkeypatch, run):

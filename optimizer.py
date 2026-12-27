@@ -3,8 +3,9 @@
 Pure-Python orchestration; the hot path stays in sim_core. Faithful to
 Karsten's cross/star local search plus common-random-numbers (CRN) variance
 reduction: within an iteration every candidate is scored on the SAME game seeds,
-so Sol Ring's luck cancels in the pairwise comparison. Seeds are refreshed each
-iteration to avoid seed overfit; multiple restarts guard local maxima.
+and two decks are only ever compared on batches they both played, so Sol Ring's
+luck cancels in the pairwise comparison. Seeds are refreshed each iteration to
+avoid seed overfit; multiple restarts guard local maxima.
 
 See docs/superpowers/specs/2026-07-09-edh-mana-curve-sim-design.md §4.2.
 """
@@ -62,12 +63,14 @@ def local_search(commander_mv, start_deck, base_seed,
                  switch_star=150_000, verbose=False, n_turns=7, adaptive=False,
                  wipes=False, cap=1.0e9, wipe_start=5):
     cache = {}   # key -> (n_games, pooled_mean)
+    played = {}  # key -> {seed: (n_games, mean)}, the batches behind the pooled mean
 
     def evaluate(deck, n_games, seed):
         k = _key(deck)
         m, _ = simulate_deck(np.asarray(deck, dtype=np.int64),
                              commander_mv, n_games, seed, n_turns, adaptive, wipes,
                              cap, wipe_start)
+        played.setdefault(k, {})[seed] = (n_games, m)
         prev = cache.get(k)
         if prev is None:
             cache[k] = (n_games, m)
@@ -76,6 +79,15 @@ def local_search(commander_mv, start_deck, base_seed,
             tot = pn + n_games
             cache[k] = (tot, (pm * pn + m * n_games) / tot)
         return cache[k][1]
+
+    def gain(cand, ref):
+        """Mean of cand - ref over the batches BOTH played (always including the
+        current one). Comparing the pooled means instead would let a lucky batch
+        that only one of them played decide the move."""
+        a, b = played[_key(cand)], played[_key(ref)]
+        shared = [s for s in a if s in b]
+        n = sum(a[s][0] for s in shared)
+        return sum(a[s][0] * (a[s][1] - b[s][1]) for s in shared) / n
 
     best = np.asarray(start_deck, dtype=np.int64).copy()
     sims = sim_start
@@ -90,18 +102,18 @@ def local_search(commander_mv, start_deck, base_seed,
         hood = neighbors_star(best) if best_sims >= switch_star else neighbors_cross(best)
 
         # CRN: best + every candidate scored on this iteration's seed batch.
-        best_cand = best
-        best_cand_mean = evaluate(best, sims, seed)
+        best_cand, best_gain = best, 0.0
+        best_mean = evaluate(best, sims, seed)
         for cand in hood:
-            m = evaluate(cand, sims, seed)
-            if m > best_cand_mean:
-                best_cand_mean = m
-                best_cand = cand
+            evaluate(cand, sims, seed)
+            g = gain(cand, best)
+            if g > best_gain:
+                best_gain, best_cand = g, cand
 
         moved = not np.array_equal(best_cand, best)
         if moved:
             best = best_cand.copy()
-            best_mean = best_cand_mean
+            best_mean = cache[_key(best)][1]
         if verbose:
             print(f"  it{it:3d} sims={sims:>7} {'*' if best_sims>=switch_star else 'x'} "
                   f"best={_key(best)} crit={best_mean:.3f} {'MOVE' if moved else 'stay'}")

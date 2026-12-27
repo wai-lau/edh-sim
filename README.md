@@ -27,7 +27,8 @@ characteristic game length (game length midpoints: B4 ≈ 7, B3 ≈ 9, B2 ≈ 11
 
 Format `[1d(1-drop) 2d 3d 4d 5d 6d | Draw | Signets | Lands]`, **+ 1 Sol Ring** in every
 deck (99 cards). "Draw" = a card-draw spell (pay X, draw X); "Signets" = any
-2-mana rock. Deep converged run: 16 restarts, 1.2M-game final showdown. **Each
+2-mana rock. Deep run: 16 restarts, 1.2M-game final showdown, warm-started from an
+earlier run's decks (that seed file is not in the repo). **Each
 bracket runs its own cap + wipe timing** (higher power = smaller lethal board,
 earlier interaction): **B4 cap 12 / wipe T3, B3 cap 15 / wipe T5, B2 cap 18 / wipe
 T7** — see [the model](#the-model).
@@ -58,6 +59,15 @@ T7** — see [the model](#the-model).
 | 4 | 5 | 14 | 15 | 0 | 10 | 4 | 8 | 1 | 41 |
 | 5 | 5 | 15 | 14 | 11 | 0 | 4 | 7 | 1 | 41 |
 | 6 | 5 | 11 | 12 | 12 | 6 | 0 | 8 | 4 | 40 |
+
+**How much does one card mean? Very little.** The optimum is flat. On the MV-4 rows,
+most single-card swaps (75% of them) change the score by less than 0.1%, 92% by less
+than 0.25%, and the worst one by 0.4%. A fresh search that scores decks on the bracket's
+whole game-length mix (7 of the 15 rows checked) found decks at most 0.2% better than
+the ones above, a card or two away. So read the tables as shapes, ±2 cards per column.
+Each row is also an *average* of per-horizon decks, rounded: a lone Signet (B4 MV 6,
+B2 MV 4) is a leftover of that averaging, and swapping it for a land or a drop is
+slightly better.
 
 **Read across the brackets:**
 - **Fast (B4):** a **cheap creature curve** (13–19 one-drops), ~0 ramp/draw — the

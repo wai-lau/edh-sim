@@ -15,12 +15,13 @@ from itertools import combinations_with_replacement
 
 import numpy as np
 
+from cards import NCODE
 from sim_core import build_library, new_rng, shuffle, simulate_deck, vkeep
 
-CODE_NAMES = ["L", "1", "2", "3", "4", "5", "6", "S", "R"]  # by code 0..8
+CODE_NAMES = ["L", "1", "2", "3", "4", "5", "6", "S", "R", "D"]  # by code 0..9
 BOTTOM = [0, 0, 1, 2, 3]          # attempt 1..5
 CRN = 20260709                    # shared seed for all V_keep (common random numbers)
-Z = np.zeros(9, dtype=np.int64)
+Z = np.zeros(NCODE, dtype=np.int64)
 
 
 def sample_hands(deck, n_hands, seed):
@@ -29,7 +30,7 @@ def sample_hands(deck, n_hands, seed):
     for _ in range(n_hands):
         lib = build_library(deck)
         shuffle(lib, rng)
-        h = np.zeros(9, dtype=np.int64)
+        h = np.zeros(NCODE, dtype=np.int64)
         for i in range(7):
             h[lib[i]] += 1
         hands.append(h)
@@ -54,10 +55,10 @@ def best_bottom(h, b, cache):
     """Max V_keep over choices of b cards to bottom. Returns (value, removal_vec)."""
     if b == 0:
         return cache.get(h, Z), Z.copy()
-    codes = [c for c in range(9) if h[c] > 0]
+    codes = [c for c in range(NCODE) if h[c] > 0]
     best_v, best_r = -1e18, None
     for combo in combinations_with_replacement(codes, b):
-        r = np.zeros(9, dtype=np.int64)
+        r = np.zeros(NCODE, dtype=np.int64)
         for c in combo:
             r[c] += 1
         if np.any(r > h):

@@ -4,9 +4,9 @@ All per-game work runs here on fixed-size int arrays: build library, seeded
 shuffle, mulligan, bottoming, 7-turn play, scoring. See
 docs/superpowers/specs/2026-07-09-edh-mana-curve-sim-design.md.
 
-Card codes (int8): 0=land, 1..6=k-drop, 7=signet, 8=Sol Ring.
-Hand/board = int64[9] indexed by card code. Deck = int64[8] [c1..c6, sig, land],
-sum 98; one implicit Sol Ring -> 99-card library.
+Card codes (int8): 0=land, 1..6=k-drop, 7=signet, 8=Sol Ring, 9=draw.
+Hand/board = int64[NCODE] indexed by card code. Deck = [c1..c6, sig, land] or
+[c1..c6, sig, land, draw], sum 98; one implicit Sol Ring -> 99-card library.
 """
 import numpy as np
 from numba import int64, njit
@@ -455,9 +455,10 @@ def simulate_deck_cum(deck_counts, commander_mv, n_games, base_seed, max_turns,
 def deck_drawstats(deck_counts, commander_mv, n_games, base_seed, n_turns,
                    adaptive, wipes, cap, wipe_start=5):
     """Histogram of the mana value X at which draw cards are played (X = the mana
-    paid = cards drawn). Observed from outside play_turn: a draw fired iff
-    hand[DRAW] dropped, and X = (draw_ptr advance) - 1 (the always-on-the-draw
-    card). hist[x] = number of draw-card casts paying x mana."""
+    paid = cards drawn). Observed from outside play_turn: only a draw card advances
+    draw_ptr past the turn's own draw, so X = (draw_ptr advance) - 1 and a cast
+    happened iff X > 0. (hand[DRAW] is no guide: the turn's draw or the X cards may
+    bring another draw card in.) hist[x] = casts paying x mana, x >= 15 in hist[15]."""
     hist = np.zeros(16, dtype=np.int64)
     for i in range(n_games):
         s = _game_seed(base_seed, i)
@@ -474,11 +475,9 @@ def deck_drawstats(deck_counts, commander_mv, n_games, base_seed, n_turns,
         for turn in range(1, n_turns + 1):
             if wipes:
                 maybe_wipe(board, cstate, wstate, wrng, turn, wipe_start)
-            d_before = hand[DRAW]
             p_before = ptr
             ptr = play_turn(hand, board, cstate, turn, lib, ptr, rng, cap)
-            if hand[DRAW] < d_before:
-                x = ptr - p_before - 1
-                if 0 <= x < 16:
-                    hist[x] += 1
+            x = ptr - p_before - 1
+            if x > 0:
+                hist[min(x, 15)] += 1
     return hist

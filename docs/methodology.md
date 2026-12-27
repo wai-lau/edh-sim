@@ -4,9 +4,14 @@ How this project estimates optimal Commander mana curves — the model, the
 objective, the game rules it encodes, the Monte Carlo estimator, the optimizer,
 and the horizon/bracket extension layered on top of Karsten's original design.
 
-It is a faithful reimplementation of Frank Karsten's *"What's an Optimal Mana
+> This page covers the base model (7-turn goldfish) and the first horizon/bracket
+> layer. Wipes, the cap, card draw and the current bracket centers (7 / 9 / 11 turns)
+> are described in the [README](../README.md).
+
+It is a reimplementation of Frank Karsten's *"What's an Optimal Mana
 Curve and Land/Ramp Count for Commander?"* (ChannelFireball, 2025), built from
-the article's prose, with two additions of our own: **common-random-numbers**
+the article's prose, with two deliberate changes (bin-pack play, §4; an MV-6
+commander scored 6.2, §3) and two additions of our own: **common-random-numbers**
 variance reduction in the optimizer, and a **game-length / bracket** layer that
 sweeps the turn horizon and folds the results into per-bracket curves.
 
@@ -62,7 +67,7 @@ worth of every on-board permanent that is **not a mana rock and not a land**:
 |---|---|
 | k-drop, k ∈ 1..5 | k |
 | six-drop | **6.2** (power scales super-linearly past five) |
-| commander (MV N) | **N** (raw mana value, even for N = 6) |
+| commander (MV N) | **N**, but **6.2** at N = 6 like any six-drop (Karsten scores it 6) |
 | land, Sol Ring, signet | 0 |
 
 A game's score is the sum of those turn-end board values over turns 1…H. The
@@ -75,9 +80,9 @@ scoring permanents sooner. Games are usually won by whoever compounds the most
 mana, so a deck that curves out while the table stumbles tends to win.
 
 **Worked check.** A bad game — one-drop on T3, signet T4, MV-6 commander T5,
-nothing else — scores `0+0+1+1+7+7+7 = 23` over seven turns (the commander is
-scored at its raw MV 6, so T5 = 1 + 6 = 7). This is the primary unit test of the
-scorer.
+nothing else — scores `0+0+1+1+7.2+7.2+7.2 = 23.6` over seven turns (T5 = 1 + 6.2).
+With the commander at Karsten's raw 6 it is his 23. This is the primary unit test of
+the scorer.
 
 ---
 
@@ -111,7 +116,7 @@ In order until B reached: superfluous signets (keep ≤ 1) → lands until land 
 (with Sol Ring counted as a land, never bottomed) ≤ 3 → spells most-expensive
 first.
 
-### Per-turn gameplay (Karsten's hand-crafted heuristic)
+### Per-turn gameplay (Karsten's hand-crafted heuristic, steps 6-7 replaced)
 
 Untap, draw one, then:
 
@@ -128,8 +133,12 @@ Untap, draw one, then:
 7. **Greedy** — cast the highest-MV castable spell, from six down, repeat.
 8. **Retroactive rock** — if mana is left and a signet is held, deploy it.
 
-Both policies are heuristics ("need not be optimal", in Karsten's words). We
-reproduce them verbatim; we do **not** optimize them.
+The code now replaces his steps 6 and 7 with a **bin-pack**: the set of drops (+ the
+commander) that spends the most mana, fewest cards on ties. It covers the gap-fill case
+and never strands mana that a different set would use.
+
+Both policies are heuristics ("need not be optimal", in Karsten's words). The
+mulligan and the other steps follow the article's prose.
 
 ---
 
@@ -173,6 +182,9 @@ deck) to explore; the per-deck budget grows each iteration. A per-deck cache
 pools games across iterations, so a revisited deck accumulates precision rather
 than restarting.
 
+Moves are decided only on batches that both decks played, never on the two pooled
+means, which come from different batches.
+
 **Common random numbers (CRN).** Within a single iteration, every candidate in
 the neighborhood is scored on the **same batch of game seeds**. Because the Sol
 Ring (and every other card) then appears in the *same* games for every candidate,
@@ -209,7 +221,7 @@ faithfully.
 
 Karsten fixed the horizon at seven turns (roughly when a Commander game is
 decided). We parameterize it (`n_turns`) and sweep it, because **game length is
-the single biggest lever on the optimal curve** and it varies systematically with
+a big lever on the optimal curve** and it varies systematically with
 deck power:
 
 - Weaker / more casual tables → longer games → the horizon should be later.
@@ -243,7 +255,8 @@ the deck sums to 98 + Sol Ring).
   blend toward a common average. It is a modeling knob (`--sigma`); set it from
   real game-length data if available.
 - **Centers** map the five official Commander brackets to characteristic game
-  lengths. The default keeps centers interior to the sweep range so the normal's
+  lengths. These are the `sweep.py` defaults; the README's tables use 7 / 9 / 11 for
+  brackets 4 / 3 / 2 (`run_final.py`). The default keeps centers interior to the sweep range so the normal's
   tails are captured rather than truncated:
 
   | Center μ | Brackets |
@@ -257,15 +270,16 @@ the deck sums to 98 + Sol Ring).
 A caveat worth stating: the weighted-average deck is a **blend of per-horizon
 optima**, not the deck re-optimized against the normal-mixture objective directly
 (the optimum of a mixture ≠ the mixture of optima). The two are close on the flat
-objective ridge, but a direct-mixture optimization is the more principled version
+objective ridge (at most 0.2% apart on the 7 README rows we checked), but a direct-mixture optimization is the more principled version
 if the distinction matters for a use case.
 
 ---
 
 ## 8. Differences from Karsten's original work
 
-Everything in §2–§4 (deck model, objective, mulligan/gameplay heuristics) is a
-faithful copy of his design. The differences are in the **engine, the optimizer,
+Everything in §2–§4 (deck model, objective, mulligan/gameplay heuristics) follows his
+design, except the bin-pack play step and the 6.2 for an MV-6 commander. The other
+differences are in the **engine, the optimizer,
 and two additions on top** — plus the resulting numeric divergences.
 
 ### 8a. What we changed or added (methodology)
@@ -283,23 +297,25 @@ and two additions on top** — plus the resulting numeric divergences.
 The **CRN** and **bracket/horizon** layers are the substantive original
 contributions; the rest is a faster, better-sampled re-execution of his method.
 
-### 8b. What stayed identical (faithful)
+### 8b. What stayed the same
 
 Deck model and card abstractions; the compounded-mana objective including the
-six-drop = 6.2 and commander = raw-MV scoring; the free first mulligan and
-always-on-the-draw rules; the London bottoming; the exact mulligan keep policy
-and the eight-step per-turn gameplay heuristic; the goldfish assumption; the
+six-drop = 6.2; the free first mulligan and
+always-on-the-draw rules; the London bottoming; the mulligan keep policy
+and the ramp steps of the per-turn heuristic; the goldfish assumption; the
 local-search shape (cross → star neighborhoods, escalating per-deck budget,
 stop at a well-sampled local optimum).
 
 ### 8c. Resulting numeric differences
 
-- **Absolute objective ~0.6% low.** His 4-MV optimal deck scores ~71.98 here vs
-  his 72.465. His heuristics have unspecified degrees of freedom; small
+- **Absolute objective ~0.4% low.** His 4-MV optimal deck scores 72.18 here vs
+  his 72.465 (standard error 0.007, so the gap is real). His heuristics have unspecified degrees of freedom; small
   interpretation differences move the absolute number. The model-independent
   anchor — the *ordering* of his named perturbation (72.465 > 72.434) —
-  reproduces with the same sign.
-- **Insight #2 reproduced exactly** — the optimizer independently drives the
+  reproduces with the same sign, but not the size (his gap is 0.031, ours 0.107 ±
+  0.003). The optimizer's own best 4-MV deck here has 0 signets to his 7 and scores
+  0.6% more than his deck does.
+- **Insight #2 reproduced** — the optimizer independently drives the
   commander's own mana value to ~zero drops in every case.
 - **Land counts reproduced** (~38–42, matching or slightly above his 38–42).
 - **Ramp undervalued at 7 turns.** For expensive commanders our optimizer keeps
@@ -323,7 +339,7 @@ curve every time.
 
 ```bash
 uv sync
-uv run pytest                 # 42 tests (37 fast, 5 slow anchors)
+uv run pytest                 # 70 fast tests (add -m slow for the 5 slow anchors)
 
 uv run python main.py validate            # objective vs his 72.465 checkpoint
 uv run python main.py run                 # optimize the five commander MVs (7-turn)

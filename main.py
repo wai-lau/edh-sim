@@ -61,7 +61,7 @@ def cmd_validate(a):
     se = math.sqrt(v / K)
     print(f"4-mv optimal deck (his {KARSTEN[4]}):")
     print(f"  our model: {m:.3f} +/- {se:.3f}   Karsten's model: 72.465")
-    print(f"  ({K} games; ~0.6% lower — his mulligan/gameplay heuristics differ)")
+    print(f"  ({K} games; ~0.4% lower — his mulligan/gameplay heuristics differ)")
 
 
 def main():

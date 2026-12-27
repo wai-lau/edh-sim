@@ -247,7 +247,7 @@ def optimize_precise(mv, n_turns, start_deck, master_seed=0, n_restarts=10,
     for r in range(n_restarts):
         s = base.copy()
         if r > 0:
-            s[(r * 3) % n] += 1
+            s[(r - 1) % n] += 1
             s = _fix_sum(s)
         best, _ = local_search(mv, s, base_seed=master_seed + r * 104729,
                                max_sims=cheap_sims, sim_start=sim_start,

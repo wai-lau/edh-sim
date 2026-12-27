@@ -1,9 +1,10 @@
 # edh-sim — optimal Commander mana curves
 
 A Monte Carlo simulator + local-search optimizer for **Magic: the Gathering
-Commander** mana curves. It starts as a faithful reimplementation of Frank
+Commander** mana curves. It starts from a reimplementation of Frank
 Karsten's [*"What's an Optimal Mana Curve and Land/Ramp Count for Commander?"*
-(ChannelFireball, 2025)](https://www.tcgplayer.com/content/article/What-s-an-Optimal-Mana-Curve-and-Land-Ramp-Count-for-Commander) — reproducing his published table from the article's prose
+(ChannelFireball, 2025)](https://www.tcgplayer.com/content/article/What-s-an-Optimal-Mana-Curve-and-Land-Ramp-Count-for-Commander) — written from the article's prose; it lands close to
+his numbers, not on them (see [methodology §8c](docs/methodology.md))
 — then **extends past his goldfish** with the things that actually shape a
 Commander deck: **interaction (board wipes), a per-bracket "lethal board" cap (the
 board you need to be a game-winning threat), a value-maximizing play policy (bin-
@@ -191,8 +192,10 @@ fast rule:
 > **Keep 3–4 lands. Mull the fifth (flood).** 2 lands only with a mana rock, 1
 > only behind a Sol Ring. Fast decks also want ≥ 1 non-rock play.
 
-This *tightened* the classic "keep 3–5 lands" (5-land hands flood), and on the
-pre-wipe model it beat his heuristic at every horizon, shifting decks toward more
+(That is for the first two hands; after that any 2–5 lands will do.) This *tightened*
+the classic "keep 3–5 lands" (5-land hands flood). On the pre-wipe model, with his 4-MV
+deck, it beats his heuristic from 7 turns up (+0.07 points at T7, +0.7 at T15), ties at
+T6 and loses in shorter games (-0.1 to -0.2 at T2–T5). It shifted decks toward more
 lands / fewer rocks (a smarter mulligan handles flood, so rocks aren't needed as
 land-consistency insurance). **Not fully solved:** the DP is optimal only for the
 *simplified* value function; the distilled rule above is a lossy approximation of
@@ -211,7 +214,7 @@ the same rule. Full derivation: [`docs/methodology.md`](docs/methodology.md).
   turn, so a single pass yields *all* horizons — a horizon-T game is the
   horizon-(T+1) game truncated.
 - **Numba engine:** removes his multi-day runtime — a 2M-game evaluation is ~2 s
-  for the bare model, ~4 s for the full model (~230 ns/turn).
+  for the bare model, ~5 s for the full model (~230 ns/turn).
 
 ---
 
@@ -219,21 +222,24 @@ the same rule. Full derivation: [`docs/methodology.md`](docs/methodology.md).
 
 ```bash
 uv sync
-make test                           # 63 fast tests
+make test                           # 70 fast tests
 make lint                           # ruff + 500-line file cap
 uv run pytest -m slow               # Monte Carlo / optimizer anchors (~3.5 min)
 
 # FULL model (wipes + cap + draw + bin-pack), one bracket (e.g. B4 = cap 12, wipe T3):
 uv run python run_final.py --seed-json <seed.json> --restarts 16 --final-sims 1200000 \
     --cap 12 --wipe-start 3 --turns-min 4 --turns-max 10
+# leave out --seed-json for a cold start. The output folds all three game lengths;
+# only the one matching your cap counts (B4 = brackets -> "1.5" -> "7").
 
-# FAITHFUL Karsten base (7-turn goldfish, no wipes/cap/draw):
+# Karsten base (7-turn goldfish, no wipes/cap/draw; bin-pack play, MV-6 commander = 6.2):
 uv run python main.py run           # optimize all 5 commander MVs -> table
 uv run python main.py validate      # criterion vs his 72.465 checkpoint
 
 # analysis: horizon sweep, self-pacing overnight runner, value-function mulligan DP:
 uv run python sweep.py --turns-min 2 --turns-max 15
-uv run python -c "import mulligan"
+uv run python -c "import numpy as np, mulligan as m; \
+    print(m.solve(np.array([6,12,13,0,13,8,7,39]), 4, 7, n_hands=300, n_games=2000)['V'])"
 ```
 
 ## Project layout
@@ -245,7 +251,7 @@ uv run python -c "import mulligan"
 | `binpack.py` | `@njit` bounded-knapsack play policy (value-max mana spend, hold the rest) |
 | `optimizer.py` | local search + CRN, explore-cheap→select-precise, joint sweep, neighborhoods |
 | `run_final.py` | full-model per-bracket runner (per-cell crash-safe save) |
-| `main.py` / `sweep.py` / `overnight.py` / `mulligan.py` | faithful CLI / horizon sweep / self-pacing runner / mulligan DP |
+| `main.py` / `sweep.py` / `overnight.py` / `mulligan.py` | Karsten-base CLI / horizon sweep / self-pacing runner / mulligan DP |
 | `docs/` | methodology, design spec, bracket-weighting graph |
 
 ---

@@ -81,9 +81,9 @@ slightly better.
 - The `0` on the diagonal is **Karsten's Insight #2** (no drops at the commander's
   own mana value) — the free commander already fills that slot. It holds in
   every row, MV 6 included.
-- **Draw cards are cheap cantrips:** cast at an average **X ≈ 2.3** (~56% at
-  X = 1) — a 1-mana leftover-mana filter, with a ~10% tail of big post-wipe digs
-  (X ≥ 6).
+- **Draw cards do two jobs:** in B2, ~4 casts in 10 are at X = 1 (a 1-mana
+  leftover-mana filter), but a quarter are big digs (X ≥ 6), so the average is
+  **X ≈ 3.3**.
 
 > ⚠️ **Draw is under-counted in the high brackets.** The fast table (Optimized)
 > shows ~0 draw, but that's a model artifact: the compounded-board-mana

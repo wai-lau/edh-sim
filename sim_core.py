@@ -95,7 +95,12 @@ def bottom_cards(hand, n_bottom):
             left -= take
         else:
             k -= 1
-    # 4. last resort: the kept signet
+    # 4. draw cards (they cost whatever mana is spare, so they go after the drops)
+    if left > 0 and hand[DRAW] > 0:
+        take = hand[DRAW] if hand[DRAW] < left else left
+        hand[DRAW] -= take
+        left -= take
+    # 5. last resort: the kept signet
     if left > 0 and hand[SIGNET] > 0:
         take = hand[SIGNET] if hand[SIGNET] < left else left
         hand[SIGNET] -= take

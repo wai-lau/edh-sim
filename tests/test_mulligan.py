@@ -1,10 +1,11 @@
 import numpy as np
 
+from cards import DRAW, NCODE
 from sim_core import bottom_cards, mulligan_keep
 
 
 def hand(land=0, sig=0, sr=0, drops=None):
-    h = np.zeros(9, dtype=np.int64)
+    h = np.zeros(NCODE, dtype=np.int64)
     h[0] = land
     h[7] = sig
     h[8] = sr
@@ -71,3 +72,14 @@ def test_bottom_spells_most_expensive_first():
     bottom_cards(h, 2)
     assert h[6] == 0 and h[5] == 0 and h[2] == 1
     assert h[0] == 3
+
+
+def test_bottom_reaches_the_draw_cards():
+    # a mulligan to six must leave six cards even when only draw cards can go
+    h = hand(land=2, drops={DRAW: 5})
+    bottom_cards(h, 1)
+    assert h.sum() == 6 and h[0] == 2
+    # drops still go before draw cards
+    h = hand(land=2, drops={1: 1, DRAW: 4})
+    bottom_cards(h, 1)
+    assert h[1] == 0 and h[DRAW] == 4

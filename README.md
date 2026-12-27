@@ -17,7 +17,8 @@ draw + bin-pack play).
 
 ## Results — mana curves by Commander bracket
 
-Game length is the biggest lever on the curve, and it tracks deck power. We
+Game length is a big lever on the curve (the cap, below, is the other), and it
+tracks deck power. We
 optimize the deck at each horizon **T = 2–15**, then fold the per-horizon optima
 into **per-bracket curves** via a normal weighting centered on each bracket's
 characteristic game length (game length midpoints: B4 ≈ 7, B3 ≈ 9, B2 ≈ 11 turns; **σ =
@@ -75,8 +76,8 @@ slightly better.
   only *delays* re-hitting the cap.
 - **Slow (B2):** 1-drops thin out to **4–5**, and a **7–9 card-draw** engine +
   signets (4 at MV 6, 0–1 below) appears — a resilient deck that rebuilds an *18*-mana
-  board from hand after each wipe. Draw grows with the cap/game length (0 in B4 →
-  ~2–3 in B3 → ~7–9 in B2).
+  board from hand after each wipe. Draw grows with game length (0 in B4 →
+  2–3 in B3 → 7–9 in B2).
 - Lands hold **40–43** throughout.
 - The `0` on the diagonal is **Karsten's Insight #2** (no drops at the commander's
   own mana value) — the free commander already fills that slot. It holds in
@@ -91,12 +92,28 @@ slightly better.
 > which is the whole reason high-power decks run heavy card selection. Real
 > Optimized/cEDH decks want far more draw than the board-mana metric rewards.
 
-**The cap is the biggest lever — and it's what separates the brackets.** The
+**The cap and the game length separate the brackets, and both are picked by hand.** The
 per-turn development cap = *how much board that power level needs to be lethal*
 (below). A **low cap (B4 = 12)** rebuilds to lethal with a couple of cheap
-creatures → cheap curve, no draw/ramp; a **high cap (B2 = 18)** needs ~3 big drops to be lethal making a draw + ramp engine to assemble and re-assemble it after
-each wipe. So the fast → slow gradient is really *cap 12 → 18*: draw climbs from 0
-to ~10 and 1-drops fall from ~17 to ~4 as the cap rises.
+creatures → cheap curve; a **high cap (B2 = 18)** needs ~3 big drops to be lethal →
+fewer 1-drops, more 5s and 6s. Changing one number at a time at MV 4 shows which does what:
+
+| | cap 12 | cap 15 | cap 18 |
+|---|:---:|:---:|:---:|
+| 1-drops, 9-turn games (wipe T5) | 16 | 11 | 5–6 |
+| 1-drops, 11-turn games (wipe T7) | 15 | 9 | 5 |
+| Draw, 9-turn games (wipe T5) | 0 | 2 | 0–5 |
+| Draw, 11-turn games (wipe T7) | 8 | 8 | 9 |
+
+So the cap sets the **1-drops**, and the game length sets the **draw**.
+
+**What survives changing the magic numbers.** The B3 / MV-4 deck, re-optimized with one
+number changed at a time (cap 12 or 18; 7 or 11 turns; σ 3; wipes from T3, from T7, at
+20%, or never; a six-drop worth 6 or 7): **lands stay 38–43, drops at the commander's MV
+stay 0, signets stay 0.** Those come out of the model. **1-drops (6–18) and draw (0–10)
+follow the numbers you put in.** The published B3 deck itself stays within ~1% of the
+re-optimized one in all of them. Taking the cap away is the exception: no 1-drops, 16
+six-drops, 6 signets, 10 draw, and the published deck is 9% behind.
 
 ---
 
@@ -130,9 +147,8 @@ to ~10 and 1-drops fall from ~17 to ~4 as the cap rises.
   protection, and post-wipe redevelopment (held cards survive the wipe). Higher
   power ⇒ a *smaller* lethal board ⇒ a *lower* cap:
   **B4 = 12** (a fair 2-card combo, e.g. Kiki-Jiki + Zealous Conscripts),
-  **B3 = 15** (3–4 cards of real synergy), **B2 = 18** (~3 random six-drops). It's
-  why the slow bracket wants a draw engine but few creatures: reach a lethal board,
-  then keep cards to defend and rebuild it, not overextend into the next Wrath.
+  **B3 = 15** (3–4 cards of real synergy), **B2 = 18** (~3 random six-drops). So
+  you reach a lethal board, then keep cards to defend and rebuild it, not overextend into the next Wrath.
 - **Play policy — bin-pack, not greedy.** Each turn, after ramp (land / Sol Ring /
   signets, played greedily), the remaining mana is spent by a bounded-knapsack that
   **maximizes the value it adds** (`min(Σ value, cap − board)`), breaking ties by

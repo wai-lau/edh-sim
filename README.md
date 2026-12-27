@@ -30,7 +30,8 @@ characteristic game length (game length midpoints: B4 ≈ 7, B3 ≈ 9, B2 ≈ 11
 Format `[1d(1-drop) 2d 3d 4d 5d 6d | Draw | Signets | Lands]`, **+ 1 Sol Ring** in every
 deck (99 cards). "Draw" = a card-draw spell (pay X, draw X); "Signets" = any
 2-mana rock. Deep run: 16 restarts, 1.2M-game final showdown, warm-started from an
-earlier run's decks (that seed file is not in the repo). **Each
+earlier run's decks (that seed file is not in the repo; a cold start used to stop half-way, and now
+reaches the same place: checked for B4, MV 4, 7 turns). **Each
 bracket runs its own cap + wipe timing** (higher power = smaller lethal board,
 earlier interaction): **B4 cap 12 / wipe T3, B3 cap 15 / wipe T5, B2 cap 18 / wipe
 T7** — see [the model](#the-model).
@@ -222,7 +223,7 @@ the same rule. Full derivation: [`docs/methodology.md`](docs/methodology.md).
 
 ```bash
 uv sync
-make test                           # 70 fast tests
+make test                           # 71 fast tests
 make lint                           # ruff + 500-line file cap
 uv run pytest -m slow               # Monte Carlo / optimizer anchors (~3.5 min)
 

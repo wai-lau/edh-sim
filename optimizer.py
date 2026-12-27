@@ -91,6 +91,7 @@ def local_search(commander_mv, start_deck, base_seed,
 
     best = np.asarray(start_deck, dtype=np.int64).copy()
     sims = sim_start
+    visited = {_key(best)}
     evaluate(best, sims, base_seed)
     best_mean = cache[_key(best)][1]
     it = 0
@@ -117,7 +118,11 @@ def local_search(commander_mv, start_deck, base_seed,
         if verbose:
             print(f"  it{it:3d} sims={sims:>7} {'*' if best_sims>=switch_star else 'x'} "
                   f"best={_key(best)} crit={best_mean:.3f} {'MOVE' if moved else 'stay'}")
-        sims += sim_step
+        # Still climbing to new decks: stay cheap. Stuck or circling on the flat top:
+        # raise the budget (so the cap below cannot cut off a long climb).
+        if not moved or _key(best) in visited:
+            sims += sim_step
+        visited.add(_key(best))
 
         if not moved and cache[_key(best)][0] > max_sims:
             break

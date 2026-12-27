@@ -178,7 +178,8 @@ a category):
   polishing once the incumbent is well-sampled.
 
 **Escalating budget.** Early iterations evaluate cheaply (few thousand games per
-deck) to explore; the per-deck budget grows each iteration. A per-deck cache
+deck) to explore; the budget grows whenever the search stays put or
+returns to a deck it has already been at. A per-deck cache
 pools games across iterations, so a revisited deck accumulates precision rather
 than restarting.
 
@@ -339,7 +340,7 @@ curve every time.
 
 ```bash
 uv sync
-uv run pytest                 # 70 fast tests (add -m slow for the 5 slow anchors)
+uv run pytest                 # 71 fast tests (add -m slow for the 5 slow anchors)
 
 uv run python main.py validate            # objective vs his 72.465 checkpoint
 uv run python main.py run                 # optimize the five commander MVs (7-turn)

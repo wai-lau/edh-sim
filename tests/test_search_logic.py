@@ -23,6 +23,18 @@ def test_move_or_stay_is_decided_on_shared_batches(monkeypatch):
     assert best.tolist() == BEST.tolist()
 
 
+def test_far_start_still_reaches_the_optimum(monkeypatch):
+    """run_final's cheap settings, from a start 25 single-card swaps away. A search
+    that gives up after a fixed number of steps returns a half-way deck."""
+    monkeypatch.setattr(optimizer, "simulate_deck",
+                        lambda deck, mv, n, seed, *rest: (-np.abs(deck - BEST).sum(), 0.0))
+    start = BEST + np.array([-6, -12, 7, 10, -7, 8, 0, 0], dtype=np.int64)
+    best, _ = optimizer.local_search(4, start, base_seed=1, max_sims=35_000,
+                                     sim_start=12_000, sim_step=12_000,
+                                     switch_star=10 ** 9)
+    assert best.tolist() == BEST.tolist()
+
+
 def _starts(monkeypatch, run):
     seen = []
 

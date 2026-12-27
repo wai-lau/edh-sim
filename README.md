@@ -73,21 +73,20 @@ slightly better.
 - **Fast (B4):** a **cheap creature curve** (13–19 one-drops), ~0 ramp/draw — the
   small cap-12 board is trivial to rebuild with cheap creatures, so drawing/ramping
   only *delays* re-hitting the cap.
-- **Slow (B2):** 1-drops thin out to **4–5**, and a **~7–9 card-draw** engine +
-  signets (up to ~4–6 at MV 6) appears — a resilient deck that rebuilds an *18*-mana
+- **Slow (B2):** 1-drops thin out to **4–5**, and a **7–9 card-draw** engine +
+  signets (4 at MV 6, 0–1 below) appears — a resilient deck that rebuilds an *18*-mana
   board from hand after each wipe. Draw grows with the cap/game length (0 in B4 →
   ~2–3 in B3 → ~7–9 in B2).
-- Lands hold **~39–43** throughout.
+- Lands hold **40–43** throughout.
 - The `0` on the diagonal is **Karsten's Insight #2** (no drops at the commander's
-  own mana value) — the free commander already fills that slot. It breaks only at
-  MV 6: 6 is the model's ceiling (no 7+ drops), and you keep a *stock* of top-end
-  to rebuild after wipes.
+  own mana value) — the free commander already fills that slot. It holds in
+  every row, MV 6 included.
 - **Draw cards are cheap cantrips:** cast at an average **X ≈ 2.3** (~56% at
   X = 1) — a 1-mana leftover-mana filter, with a ~10% tail of big post-wipe digs
   (X ≥ 6).
 
-> ⚠️ **Draw is under-counted in the high brackets.** The fast tables (Optimized /
-> cEDH) show ~0 draw, but that's a model artifact: the compounded-board-mana
+> ⚠️ **Draw is under-counted in the high brackets.** The fast table (Optimized)
+> shows ~0 draw, but that's a model artifact: the compounded-board-mana
 > criterion has no notion of **digging for answers or combo pieces to win** —
 > which is the whole reason high-power decks run heavy card selection. Real
 > Optimized/cEDH decks want far more draw than the board-mana metric rewards.

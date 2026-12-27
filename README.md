@@ -90,7 +90,12 @@ slightly better.
 > shows ~0 draw, but that's a model artifact: the compounded-board-mana
 > criterion has no notion of **digging for answers or combo pieces to win** —
 > which is the whole reason high-power decks run heavy card selection. Real
-> Optimized/cEDH decks want far more draw than the board-mana metric rewards.
+> Optimized/cEDH decks want far more draw than the board-mana metric rewards. (The
+> model also plays draw *after* the land drop, so a land it finds waits a turn.)
+>
+> **Same for ramp.** "41 lands, 0 rocks" in B4 is a model result, not deck advice:
+> the only rocks here are Sol Ring and a plain 2-mana rock, there are no dorks, rocks
+> score 0, and a cap of 12 needs little mana.
 
 **The cap and the game length separate the brackets, and both are picked by hand.** The
 per-turn development cap = *how much board that power level needs to be lethal*
@@ -146,11 +151,11 @@ six-drops, 6 signets, 10 draw, and the published deck is 9% behind.
   actual win), so beyond the cap you **hold the rest of your hand** for interaction,
   protection, and post-wipe redevelopment (held cards survive the wipe). Higher
   power ⇒ a *smaller* lethal board ⇒ a *lower* cap:
-  **B4 = 12** (a fair 2-card combo, e.g. Kiki-Jiki + Zealous Conscripts),
+  **B4 = 12** (about a fair 2-card combo; Kiki-Jiki + Zealous Conscripts is 10),
   **B3 = 15** (3–4 cards of real synergy), **B2 = 18** (~3 random six-drops). So
   you reach a lethal board, then keep cards to defend and rebuild it, not overextend into the next Wrath.
-- **Play policy — bin-pack, not greedy.** Each turn, after ramp (land / Sol Ring /
-  signets, played greedily), the remaining mana is spent by a bounded-knapsack that
+- **Play policy — bin-pack, not greedy.** Each turn, after ramp (land, Sol Ring,
+  and on turns 1–4 a signet; later signets only get leftover mana), the remaining mana is spent by a bounded-knapsack that
   **maximizes the value it adds** (`min(Σ value, cap − board)`), breaking ties by
   playing the **fewest cards** (hold the rest). It may overshoot the cap with one
   card to reach it. This replaces a greedy highest-first dump (which stranded mana —
